@@ -158,7 +158,7 @@ func registerSharedFlags(fs *flag.FlagSet, cfg *serveConfig) {
 	fs.BoolVar(&cfg.nocode, "nocode", false, "Disable code-exchange pairing (operator typed SAS); URL still works")
 	fs.BoolVar(&cfg.noqr, "noqr", false, "Print the URL without the QR code")
 	fs.IntVar(&cfg.videoFD, "video-fd", -1, "Inherited socketpair FD to a video helper process (-1 = disabled)")
-	fs.StringVar(&cfg.program, "program", "", "Identity program-name override; default is derived from the mode/target (key at ~/.bitbang/<program>/identity.pem)")
+	fs.StringVar(&cfg.program, "program", "", "Identity program-name override; default \"bitbang\", one identity per machine (key at ~/.bitbang/<program>/identity.pem)")
 	fs.StringVar(&cfg.iceServersPath, "ice-servers", "", "Path to the custom JSON ICE server configuration file")
 	hideFlags(fs, "video-fd")
 }
@@ -359,7 +359,7 @@ func startListener(cfg serveConfig) {
 			}
 			fmt.Fprintf(os.Stderr,
 				"A bitbang listener is already running for identity %q on this machine%s.\n"+
-					"Stop it first, run a different mode/target, or pass --program <name> for a separate identity.\n",
+					"Stop it first, or pass --program <name> for a separate identity.\n",
 				program, who)
 			os.Exit(1)
 		} else if lockErr != nil {

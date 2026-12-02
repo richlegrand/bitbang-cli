@@ -114,7 +114,7 @@ func parseConnectOptions(args []string, output io.Writer) (connectOptions, error
 	fs.StringVar(&opts.server, "server", "bitba.ng", "Signaling server (pair-code mode only; URL form carries its own server)")
 	fs.StringVar(&opts.name, "name", "", "Name to remember this device under (new devices only; auto-assigned if omitted)")
 	fs.BoolVar(&opts.relay, "relay", false, "Request a TURN relay up front instead of only on fallback (ICE still prefers direct if it succeeds)")
-	fs.BoolVar(&opts.norelay, "norelay", false, "Refuse STUN/TURN entirely: host candidates only, so the connection fails rather than relaying")
+	fs.BoolVar(&opts.norelay, "norelay", false, "Never relay: fail rather than go through a TURN server (direct paths, STUN included, still work)")
 	fs.BoolVar(&opts.nosave, "nosave", false, "Leave nothing in the device table -- for a machine that is not yours")
 	fs.Var(&opts.forwards, "L", "Forward LOCAL_PORT:REMOTE_HOST:REMOTE_PORT without opening a shell (repeatable; bracket IPv6 hosts)")
 	fs.BoolVar(&opts.gateway, "g", false, "Bind forwarded ports on 0.0.0.0 instead of 127.0.0.1")

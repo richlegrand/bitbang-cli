@@ -215,3 +215,34 @@ func TestParseUserICEFile(t *testing.T) {
 		})
 	}
 }
+
+// -norelay keeps STUN (a direct path across NATs needs it) and drops TURN.
+func TestWithoutTURN(t *testing.T) {
+	in := []webrtc.ICEServer{
+		{URLs: []string{"stun:turn.bitba.ng:3478"}},
+		{URLs: []string{"turn:turn.bitba.ng:3478", "turns:turn.bitba.ng:5349"},
+			Username: "u", Credential: "p", CredentialType: webrtc.ICECredentialTypePassword},
+		{URLs: []string{"STUN:other:3478", "turn:other:3478"}, Username: "u", Credential: "p"},
+	}
+	got := WithoutTURN(in)
+	if len(got) != 2 {
+		t.Fatalf("got %d servers, want 2: %+v", len(got), got)
+	}
+	if got[0].URLs[0] != "stun:turn.bitba.ng:3478" || len(got[1].URLs) != 1 || got[1].URLs[0] != "STUN:other:3478" {
+		t.Errorf("wrong URLs kept: %+v", got)
+	}
+	if got[1].Username != "" {
+		t.Errorf("TURN credentials kept on a STUN-only server: %+v", got[1])
+	}
+	if WithoutTURN(nil) != nil {
+		t.Error("nil in, non-nil out")
+	}
+}
+
+func TestIsRelayCandidate(t *testing.T) {
+	relay := map[string]interface{}{"candidate": "candidate:1 1 udp 16777215 5.78.185.81 50000 typ relay raddr 0.0.0.0 rport 0"}
+	srflx := map[string]interface{}{"candidate": "candidate:2 1 udp 1694498815 203.0.113.5 41000 typ srflx raddr 0.0.0.0 rport 0"}
+	if !IsRelayCandidate(relay) || IsRelayCandidate(srflx) || IsRelayCandidate(map[string]interface{}{}) {
+		t.Error("misclassified a candidate")
+	}
+}

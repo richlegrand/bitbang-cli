@@ -117,6 +117,34 @@ func ParseUserICEFile(data []byte) ([]webrtc.ICEServer, error) {
 		"or an object with an ice_servers or iceServers key")
 }
 
+// WithoutTURN keeps only the STUN URLs of servers, dropping each server
+// left with none. What -norelay needs: STUN still finds the public address
+// a direct path is punched through, and without TURN there is no relay
+// candidate to fall back to.
+func WithoutTURN(servers []webrtc.ICEServer) []webrtc.ICEServer {
+	var out []webrtc.ICEServer
+	for _, s := range servers {
+		var urls []string
+		for _, u := range s.URLs {
+			l := strings.ToLower(u)
+			if strings.HasPrefix(l, "stun:") || strings.HasPrefix(l, "stuns:") {
+				urls = append(urls, u)
+			}
+		}
+		if len(urls) > 0 {
+			out = append(out, webrtc.ICEServer{URLs: urls})
+		}
+	}
+	return out
+}
+
+// IsRelayCandidate reports whether a trickled candidate is a TURN relay
+// candidate ("... typ relay ..." in its candidate line).
+func IsRelayCandidate(candidateData map[string]interface{}) bool {
+	s, _ := candidateData["candidate"].(string)
+	return strings.Contains(s, " typ relay")
+}
+
 // CandidateInit converts a JSON-decoded RTCIceCandidate-shaped object
 // (as sent by browsers via signaling) to pion's init form. Returns
 // ok=false for the empty/end-of-candidates marker so callers can no-op

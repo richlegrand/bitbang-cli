@@ -39,10 +39,12 @@ type DialOptions struct {
 	// open + verify + ready to land. Zero means no timeout.
 	DialTimeout time.Duration
 
-	// NoRelay mirrors --norelay: drop every STUN/TURN server so ICE has
-	// only host candidates. Diagnostic -- it answers whether the direct
-	// path actually works, or whether a relay has been covering for a NAT
-	// problem nobody knew about. Mutually exclusive with ForceRelay.
+	// NoRelay mirrors --norelay: keep STUN, drop TURN, ignore the
+	// device's relay candidates, and fail rather than finish on a relayed
+	// path. It answers whether the direct path actually works, or whether
+	// a relay has been covering for a NAT problem nobody knew about; STUN
+	// stays because a direct path across NATs needs it. Mutually
+	// exclusive with ForceRelay.
 	NoRelay bool
 
 	// ForceRelay mirrors --relay: gather relay-only on the connector
@@ -117,7 +119,7 @@ func Dial(opts DialOptions) (*Session, error) {
 	// in the offer (relay creds, STUN URLs, or empty for direct-only).
 	iceServers := icehelper.FromMessage(offer)
 	if opts.NoRelay {
-		iceServers = nil
+		iceServers = icehelper.WithoutTURN(iceServers)
 	}
 	// --relay forces relay-only gathering on the connector; otherwise we
 	// trickle every candidate immediately and the device (ICE-controlling)
@@ -165,7 +167,7 @@ func Dial(opts DialOptions) (*Session, error) {
 				return
 			case m := <-candCh:
 				cdata, _ := m["candidate"].(map[string]interface{})
-				if cdata != nil {
+				if cdata != nil && !(opts.NoRelay && icehelper.IsRelayCandidate(cdata)) {
 					_ = peer.AddICECandidate(cdata)
 				}
 			}
@@ -194,6 +196,14 @@ waitLoop:
 			return dialFail("signaling_error", err)
 		case <-deadline:
 			return dialFail("ice_timeout", errors.New("timeout waiting for data channel"))
+		}
+	}
+
+	// The device can still bring a relay of its own (serve -ice-servers),
+	// in its offer's SDP rather than trickled: the last word for -norelay.
+	if opts.NoRelay {
+		if pair := selectedPair(peer.PC); pair != nil && isRelay(pair) {
+			return dialFail("relay_refused", errors.New("only a relayed path was found, and -norelay refuses it"))
 		}
 	}
 

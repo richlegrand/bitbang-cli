@@ -91,7 +91,7 @@ func relayNotice(pc *webrtc.PeerConnection, requested bool) string {
 		return ""
 	}
 	return "Note: relayed -- no direct path was found, so traffic goes through a TURN\n" +
-		"      relay. Expect higher latency. Use -ice-servers to relay through your own."
+		"      relay. Expect higher latency."
 }
 
 // sendConnectionPath fires one telemetry message to the signaling server.
