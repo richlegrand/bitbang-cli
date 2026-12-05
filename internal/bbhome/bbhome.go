@@ -41,7 +41,7 @@ import (
 // deliberately not a fallback: writing a private key somewhere nobody chose
 // is worse than refusing to write it.
 var ErrNoHome = errors.New(
-	"cannot tell where to keep BitBang's files: no -home, no BITBANG_HOME, " +
+	"cannot tell where to keep bitBang's files: no -home, no BITBANG_HOME, " +
 		"and no home directory. Pass -home <dir> or set BITBANG_HOME")
 
 var (

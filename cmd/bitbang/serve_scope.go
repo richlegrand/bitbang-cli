@@ -186,7 +186,7 @@ func noBrowserPage(x capContext) http.Handler {
 		body := fmt.Sprintf(`<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BitBang -- command-line link</title>
+<title>bitBang -- command-line link</title>
 <style>
  body { font: 15px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif;
         max-width: 34rem; margin: 12vh auto; padding: 0 1.2rem; color: #222; }
@@ -196,7 +196,7 @@ func noBrowserPage(x capContext) http.Handler {
  .muted { color: #666; }
 </style>
 <h2>Nothing to show here</h2>
-<p>This link grants <strong>%s</strong>, which BitBang drives from the
+<p>This link grants <strong>%s</strong>, which bitBang drives from the
 command line rather than the browser.</p>
 <p>Copy the address bar and use it with the CLI:</p>
 <pre>bitbang connect &lt;this URL&gt; -L 8080:localhost:80</pre>

@@ -824,7 +824,7 @@ const landingPageHTML = `<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8">
-    <title>BitBang</title>
+    <title>bitBang</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
