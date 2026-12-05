@@ -20,7 +20,7 @@ Useful to include, though a partial report is far better than none:
 
 ## What to expect
 
-BitBang is maintained by a very small team, so an honest statement rather than a service
+bitBang is maintained by a very small team, so an honest statement rather than a service
 level agreement: we aim to acknowledge a report within a few days and to keep you updated
 as we work through it. Complex issues take longer, and we will say so rather than go quiet.
 
@@ -29,7 +29,7 @@ advisory. If you would rather not be credited, say so.
 
 ## Scope
 
-BitBang's security model is that the connection is end-to-end encrypted between the browser
+bitBang's security model is that the connection is end-to-end encrypted between the browser
 or client and the device, and the signaling server routes without being able to read the
 traffic or insert itself into it. Anything that breaks that is in scope.
 
@@ -70,7 +70,7 @@ in [*Trustless Signaling*](https://github.com/richlegrand/bitbang/blob/main/trus
 
 ## Supported versions
 
-BitBang is pre-1.0 and moves quickly. Fixes land on `main` and go out in the next release.
+bitBang is pre-1.0 and moves quickly. Fixes land on `main` and go out in the next release.
 Only the latest release is supported; please confirm against it before reporting.
 
 ## Safe harbor

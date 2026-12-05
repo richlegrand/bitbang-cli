@@ -1,4 +1,4 @@
-# BitBang CLI
+# bitBang CLI
 
 [![Tests](https://github.com/richlegrand/bitbang-cli/actions/workflows/tests.yml/badge.svg)](https://github.com/richlegrand/bitbang-cli/actions/workflows/tests.yml)
 ![License](https://img.shields.io/github/license/richlegrand/bitbang-cli)
@@ -16,7 +16,7 @@ bitbang serve
 
 `serve` prints a URL. Open it in any browser and you get a terminal, a file browser, and a proxy to that machine's network -- or reach the same machine from another terminal with `bitbang connect <url>`, which adds port forwarding (`-L`) and file copy (`bitbang cp`). The connection is end-to-end encrypted and peer-to-peer; the `bitba.ng` server introduces the two ends, then steps aside.
 
-`bitbang` is a single static Go binary. It's part of the [BitBang project](https://github.com/richlegrand/bitbang); this [whitepaper](https://github.com/richlegrand/bitbang/blob/main/whitepaper.md) covers the design in depth.
+`bitbang` is a single static Go binary. It's part of the [bitBang project](https://github.com/richlegrand/bitbang); this [whitepaper](https://github.com/richlegrand/bitbang/blob/main/whitepaper.md) covers the design in depth.
 
 ## How it compares
 
@@ -197,9 +197,9 @@ and the holder is told why, rather than going quiet. And an expired code is
 retired rather than paused -- renewing an entry mints a new one, so the URL you
 already sent stays dead.
 
-### Where BitBang keeps its files
+### Where bitBang keeps its files
 
-Everything BitBang stores about itself lives in one directory: the identity
+Everything bitBang stores about itself lives in one directory: the identity
 keypair that fixes your URL, the link table, the saved-device table `connect`
 and `cp` read, and share state. By default that's `~/.bitbang`.
 
@@ -224,7 +224,7 @@ The full order, first match wins:
 | `$STATE_DIRECTORY` | exactly that -- systemd sets it from `StateDirectory=`, so a unit needs nothing else |
 | `$XDG_STATE_HOME` | `$XDG_STATE_HOME/bitbang` |
 | `$HOME` | `$HOME/.bitbang` |
-| none of them | nothing: BitBang stops and says so |
+| none of them | nothing: bitBang stops and says so |
 
 The first three name the directory itself; the last two name a parent it hangs
 off.
@@ -243,7 +243,7 @@ Home: /home/you/.bitbang
 Home: /var/lib/bitbang (STATE_DIRECTORY)
 ```
 
-So a systemd unit needs no BitBang-specific configuration for this at all:
+So a systemd unit needs no bitBang-specific configuration for this at all:
 
 ```ini
 [Service]
@@ -322,7 +322,7 @@ bitbang cp - <url>:/tmp/firmware.bin < firmware.bin     # stdin/stdout work too
 
 `-L` forwards **TCP only**, like `ssh -L`. `-L` binds `127.0.0.1` unless you pass
 `-g`, which makes the forwarded port reachable from your local network -- and
-anyone who reaches it gets whatever the tunnel reaches, with no BitBang
+anyone who reaches it gets whatever the tunnel reaches, with no bitBang
 credential in front of it.
 
 The listener needs `bitbang serve forward` or `bitbang serve`. By default a
