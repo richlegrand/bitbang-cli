@@ -2,7 +2,7 @@
 
 Every subcommand and flag. `bitbang <command> --help` prints the same thing at
 the terminal. For what the tool is and why, see the [README](README.md); for
-questions people actually ask, the [FAQ](FAQ.md); for worked examples, the
+common questions, the [FAQ](https://github.com/richlegrand/bitbang/blob/main/FAQ.md); for worked examples, the
 [cookbook](https://github.com/richlegrand/bitbang/blob/main/cookbook.md).
 
 Flags accept either form (`-pin` or `--pin`). Boolean flags default off unless noted.

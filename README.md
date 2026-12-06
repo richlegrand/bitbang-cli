@@ -383,7 +383,7 @@ gets this from `SIGWINCH`, which Windows has no equivalent of.
   connect with the CLI.
 
 How the two ends authenticate each other, so that the signaling server cannot
-insert itself into the connection, is covered in detail here: [*Trustless Signaling: Authentication Without a Central Authority*](https://github.com/richlegrand/bitbang/blob/main/trustless-signaling.md).
+insert itself into the connection, is covered in detail here: [*Minimal-Trust Signaling: Authentication Without a Central Authority*](https://github.com/richlegrand/bitbang/blob/main/trustless-signaling.md).
 
 ## Why?
 
@@ -399,7 +399,7 @@ Short answer: for a machine you can already SSH into, or a fleet of your own
 devices you can install on, keep using what you have. `bitbang` is for when the
 far end is a person rather than a device, or when you cannot install anything
 where you are sitting. Both questions are answered at length in the
-**[FAQ](FAQ.md)**.
+**[FAQ](https://github.com/richlegrand/bitbang/blob/main/FAQ.md#how-it-compares)**.
 
 ## Install
 
@@ -517,6 +517,6 @@ in the [bitbang](https://github.com/richlegrand/bitbang) repo, because they span
 every project rather than this one. Adding a recipe is a PR there.
 
 Getting it *listed* is a second, small PR per project whose README should surface
-it -- the [Recipes](#recipes) list above is maintained here by hand. That is
+it -- the [Recipes](#quickie-recipes) list above is maintained here by hand. That is
 deliberate: each project decides which recipes are worth putting in front of its
 own readers, rather than every README growing every recipe.
