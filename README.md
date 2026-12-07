@@ -506,7 +506,9 @@ Shipping today: **shell, files, and proxy**, reachable from the browser or the C
 
 ## License
 
-MIT -- see [LICENSE](LICENSE).
+MIT -- see [LICENSE](LICENSE). Third-party libraries retain their own licenses.
+The binary includes Go libraries such as Pion WebRTC (MIT) and Go's `x/`
+packages (BSD 3-Clause).
 
 ## Contributing
 
