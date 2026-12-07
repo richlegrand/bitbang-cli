@@ -2,7 +2,9 @@
 
 [![Tests](https://github.com/richlegrand/bitbang-cli/actions/workflows/tests.yml/badge.svg)](https://github.com/richlegrand/bitbang-cli/actions/workflows/tests.yml)
 [![Release](https://img.shields.io/github/v/release/richlegrand/bitbang-cli)](https://github.com/richlegrand/bitbang-cli/releases/latest)
-![License](https://img.shields.io/github/license/richlegrand/bitbang-cli)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+This is part of the [bitBang](https://github.com/richlegrand/bitbang) project.
 
 `bitbang` is a single static binary remote-access multitool. From any browser: an interactive shell and file browser access to the remote machine. You can also reach web apps on that machine's network. Beyond the browser, it does TCP port forwarding, file copy, and terminal sharing. It requires no account or configuration -- it just works.
 
