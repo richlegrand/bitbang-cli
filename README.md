@@ -1,7 +1,7 @@
 # bitBang CLI
 
 [![Tests](https://github.com/richlegrand/bitbang-cli/actions/workflows/tests.yml/badge.svg)](https://github.com/richlegrand/bitbang-cli/actions/workflows/tests.yml)
-[![Release](https://img.shields.io/github/v/release/richlegrand/bitbang-cli)](https://github.com/richlegrand/bitbang-cli/releases/latest)
+[![Release](https://badgen.net/github/release/richlegrand/bitbang-cli)](https://github.com/richlegrand/bitbang-cli/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 This is part of the [bitBang](https://github.com/richlegrand/bitbang) project.
