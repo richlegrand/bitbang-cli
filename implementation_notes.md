@@ -208,3 +208,13 @@ All other browser headers (Cookie, Content-Type, Accept, etc.) are forwarded as-
 **Problem:** Some web apps (notably TP-Link Omada routers) use synchronous XMLHttpRequest (`async: false`). Sync XHR bypasses the service worker entirely per browser spec, so requests can never reach the WebRTC data channel regardless of URL rewriting.
 
 **Mechanism:** The xhr-shim patches `XMLHttpRequest.prototype.open` to force the `async` parameter to `true` when it's explicitly set to `false`. This allows the request to go through the service worker and data channel. Most apps that use sync XHR (including jQuery's `$.ajax({async: false})`) use callback-based response handling and work correctly when forced async. The sync-to-async conversion is invisible to the calling code in practice.
+
+## Message Sizes on the Data Channel (TCP forwarding)
+
+**Question:** How does a forwarded byte stream map onto data-channel messages, and how big can one message be before SCTP splits it? Asked for MPEG-TS, where 7 x 188-byte packets is the usual UDP payload (bitbang-cli#44).
+
+**Mechanism:** TCP forwarding (`internal/streamtype/tcp.go`) keeps no write boundaries. `bytestream.Pump` reads whatever the socket has, up to `FrameSize` (32 KB) at a time, and each read becomes one SWSP DAT message with an 8-byte header (`protocol.HeaderSize`). A 1128-byte write by the sender can arrive merged with others or split across two messages. That's no loss for a TCP stream, which had no boundaries to keep, and the receiver of a TS stream finds the 0x47 sync bytes as it always does.
+
+Below that, SCTP splits each message into DATA chunks. pion/webrtc caps an SCTP packet at 1200 bytes (`outboundMTU`, overriding pion/sctp's own 1228 default), which leaves 1172 bytes of chunk payload after the 12-byte common header and the 16-byte DATA chunk header. Less the 8-byte SWSP header, a message carrying up to **1164 bytes** of data crosses as one chunk; a bigger one goes as several and is reassembled before delivery, so the far end still reads it whole. Six TS packets (1128 bytes) fit in one chunk; seven (1316) take two.
+
+These are the Go side's numbers, which is both ends of a CLI-to-CLI forward. A browser's SCTP stack sizes its own packets.
