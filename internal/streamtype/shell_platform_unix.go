@@ -17,6 +17,8 @@ func defaultShellArgv() []string {
 	return []string{"/bin/sh"}
 }
 
+func builtinHint(argv []string) string { return "" }
+
 const platformSupportsPTY = true
 
 func terminateShellProcess(process *os.Process) error {

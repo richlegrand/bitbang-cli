@@ -4,6 +4,7 @@ package streamtype
 
 import (
 	"os"
+	"strings"
 	"time"
 
 	ptylib "github.com/aymanbagabas/go-pty"
@@ -15,6 +16,31 @@ func defaultShellArgv() []string {
 		return []string{shell}
 	}
 	return []string{"cmd.exe"}
+}
+
+// cmd.exe's internal commands. None of them is a program, so a command
+// argv naming one fails to spawn -- `connect -- dir` came back as "dir":
+// executable file not found (bitbang-cli#28).
+var cmdBuiltins = map[string]bool{
+	"assoc": true, "break": true, "call": true, "cd": true, "chdir": true,
+	"cls": true, "color": true, "copy": true, "date": true, "del": true,
+	"dir": true, "echo": true, "endlocal": true, "erase": true, "for": true,
+	"ftype": true, "goto": true, "if": true, "md": true, "mkdir": true,
+	"mklink": true, "move": true, "path": true, "pause": true, "popd": true,
+	"prompt": true, "pushd": true, "rd": true, "ren": true, "rename": true,
+	"rmdir": true, "set": true, "setlocal": true, "shift": true, "start": true,
+	"time": true, "title": true, "type": true, "ver": true, "verify": true,
+	"vol": true,
+}
+
+// builtinHint says how to run argv when its command is a cmd.exe builtin,
+// for the spawn error to carry. Empty otherwise.
+func builtinHint(argv []string) string {
+	if len(argv) == 0 || !cmdBuiltins[strings.ToLower(argv[0])] {
+		return ""
+	}
+	return " (" + argv[0] + " is built into cmd.exe; run it as: cmd /c " +
+		strings.Join(argv, " ") + ")"
 }
 
 // Browser and CLI interactive sessions use the Windows ConPTY API through

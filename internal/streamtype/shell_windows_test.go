@@ -23,6 +23,19 @@ func TestDefaultShellArgvWindowsFallback(t *testing.T) {
 	}
 }
 
+func TestBuiltinHint(t *testing.T) {
+	want := " (dir is built into cmd.exe; run it as: cmd /c dir /w)"
+	if got := builtinHint([]string{"dir", "/w"}); got != want {
+		t.Errorf("builtinHint(dir /w) = %q, want %q", got, want)
+	}
+	if got := builtinHint([]string{"DIR"}); got == "" {
+		t.Error("builtinHint(DIR) is empty; cmd.exe builtins are case-insensitive")
+	}
+	if got := builtinHint([]string{"ipconfig"}); got != "" {
+		t.Errorf("builtinHint(ipconfig) = %q, want empty: it is a program", got)
+	}
+}
+
 func TestWindowsSignalMapping(t *testing.T) {
 	if got := signalFromName("INT"); got != os.Kill {
 		t.Errorf("INT maps to %v, want os.Kill", got)

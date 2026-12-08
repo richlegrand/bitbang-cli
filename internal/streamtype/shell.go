@@ -692,7 +692,7 @@ func (h *ShellHandler) OnSYN(s Stream, payload []byte, final bool) error {
 		if err := ptyCmd.Start(); err != nil {
 			_ = terminal.Close()
 			h.mu.Unlock()
-			h.sendShellError(s, "spawn failed: "+err.Error())
+			h.sendShellError(s, "spawn failed: "+err.Error()+builtinHint(argv))
 			return nil
 		}
 		sess.ptyCmd = ptyCmd
@@ -741,7 +741,7 @@ func (h *ShellHandler) OnSYN(s Stream, payload []byte, final bool) error {
 			_ = errR.Close()
 			_ = errW.Close()
 			h.mu.Unlock()
-			h.sendShellError(s, "spawn failed: "+err.Error())
+			h.sendShellError(s, "spawn failed: "+err.Error()+builtinHint(argv))
 			return nil
 		}
 		// The child holds its own copies now. Dropping ours is what
