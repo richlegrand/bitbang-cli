@@ -108,6 +108,33 @@ video helper; for internal/embedding use, and hidden from `--help`.)*
 `share status`, `share stop`, and `share rotate` accept the same target and
 socket flags. `rotate` also accepts publication flags and issues fresh URLs.
 
+The command returns after publishing, so `Ctrl-Z`, `bitbang share`, `fg`
+works for a task already in progress. Hosting requires tmux 3.2+ on Unix or
+WSL. Native Windows clients can open the URLs but cannot host a share.
+
+- The **Control URL** can type with the same authority as the local keyboard.
+  One controller may connect at a time.
+- The **View URL** is watch-only. Input is dropped before it reaches tmux, and
+  up to `-max-viewers` viewers may connect at once.
+
+`-read-only` omits the control credential entirely. Viewer and controller
+limits are held for each connection's lifetime, even before it opens a shell.
+
+Share URLs are ephemeral and are never saved to `devices.json`. `share stop`,
+TTL expiry, or removal of the source session disconnects remote peers without
+stopping the source session.
+
+Re-running `bitbang share` reprints the running share's URLs. A flag that
+disagrees with what is running (say `-read-only` against a share that has a
+control URL) is reported rather than handing back the old URLs; `share rotate`
+replaces the share with one that uses the new flags.
+
+A background worker runs in a detached `_bbshare_*` tmux management session,
+so there is no daemon or PID file to manage. Sharing changes no tmux options.
+With tmux's default `window-size latest`, the window follows the active
+read-write client; a lone viewer still supplies the only available size. If
+`window-size` has been overridden, `share` reports it but does not change it.
+
 ### `bitbang link` -- access links for a listener
 
 | Command                  | What it does                                            |
@@ -126,6 +153,26 @@ socket flags. `rotate` also accepts publication flags and issues fresh URLs.
 
 `--program NAME` picks a listener other than the default, matching `serve
 --program`.
+
+An entry is a line of JSON in `~/.bitbang/bitbang/links.json`. Write one with
+no code, reload the listener at its console, and it mints one. `owner` is the
+identity's own code and grants everything the listener serves; hand out one of
+the others instead. The console takes either the label or the number beside
+it, so `rm 2` and `rm ben` do the same thing.
+
+A grant can name a subdirectory of the shared folder, a subset of the forward
+targets, or a single command for `shell`. Ask for something outside the
+listener's reach and the console refuses it with the same message `serve`
+would give.
+
+The label is what identifies a link, not its terms, so two people can hold
+links with identical grants and expiry and you can still revoke one without
+touching the other.
+
+Revocation and expiry reach sessions that are already open: the connection
+closes and the holder is told why. An expired code is retired rather than
+paused -- renewing an entry mints a new one, so the URL you already sent stays
+dead.
 
 ### `bitbang connect <target> [-- command …]` -- client shell
 
@@ -175,3 +222,81 @@ bitbang connect nas1                  # thereafter, just the name
 - **No renaming via connect:** `bitbang connect nas1 -name nas2` is rejected -- `-name` is for first-time saves only.
 - **When it's saved:** a pairing is recorded as soon as the SAS is verified (so a flaky reconnect doesn't lose it); a URL connect is recorded once connected.
 - Each entry stores `{name, uid, access_code, server, paired_at}`. Reconnecting a known host (by name or URL) refreshes it in place and keeps the name.
+
+### Where bitBang keeps its files
+
+Everything bitBang stores about itself lives in one directory: the identity
+keypair that fixes your URL, the link table, the saved-device table `connect`
+and `cp` read, and share state. By default that's `~/.bitbang`.
+
+A service often can't use `~`. `-home` sets the directory, and `BITBANG_HOME`
+does the same without repeating the flag on every command:
+
+```
+bitbang serve shell -home /var/lib/bitbang
+BITBANG_HOME=/var/lib/bitbang bitbang link ls
+```
+
+The flag is on every command rather than just `serve`, because the directory
+isn't serve's -- forgetting it once on `bitbang link` would edit a different
+table.
+
+The full order, first match wins:
+
+| Set | Directory used |
+|---|---|
+| `-home <dir>` | exactly that |
+| `$BITBANG_HOME` | exactly that |
+| `$STATE_DIRECTORY` | exactly that -- systemd sets it from `StateDirectory=`, so a unit needs nothing else |
+| `$XDG_STATE_HOME` | `$XDG_STATE_HOME/bitbang` |
+| `$HOME` | `$HOME/.bitbang` |
+| none of them | nothing: bitBang stops and says so |
+
+The first three name the directory itself; the last two name a parent it hangs
+off. The last row matters on a box where the service user has no home: rather
+than put a private key somewhere nobody chose, bitBang refuses.
+
+The listener names the directory at startup:
+
+```
+Home: /home/you/.bitbang
+Home: /var/lib/bitbang (STATE_DIRECTORY)
+```
+
+So a systemd unit needs no bitBang-specific configuration for this at all:
+
+```ini
+[Service]
+StateDirectory=bitbang
+ExecStart=/usr/local/bin/bitbang serve shell
+```
+
+### Bring your own TURN
+
+`-ice-servers PATH` points the listener at your own STUN/TURN servers. The
+listener hands the config to the signaling server at registration, and the
+server gives it to whoever connects, so both ends use your relay. Any coturn,
+or a hosted provider like Cloudflare or Twilio, works.
+
+The file is JSON, in whichever of these three shapes your provider handed you:
+
+```json
+[{"urls": ["turn:turn.example.net:3478"], "username": "user", "credential": "pass"}]
+```
+
+```json
+{"ice_servers": [{"urls": "stun:stun.example.net:3478"}]}
+```
+
+```json
+{"iceServers": [{"urls": ["turn:turn.example.net:3478"], "username": "u", "credential": "p"}]}
+```
+
+`urls` takes a string or a list; `username` and `credential` are for TURN and
+can be left off a STUN-only entry. The path may be absolute, relative, or
+`~`-rooted. A file that doesn't parse stops the listener at startup rather than
+quietly falling back.
+
+If a session ends up relayed without being asked to, `bitbang connect` says so.
+The listener logs it either way (`via RELAY`), and `-relay` / `-norelay` force
+the question one way or the other when you are diagnosing a path.
