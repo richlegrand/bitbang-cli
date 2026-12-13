@@ -23,13 +23,13 @@ bitbang serve
 
 ## How it compares
 
-|                                | ngrok                  | Tailscale                      | `bitbang`           |
+|                                | ngrok                  | Tailscale                      | bitBang CLI          |
 | ------------------------------ | ---------------------- | ------------------------------ | ------------------- |
-| Setup before first use         | Account + authtoken    | Account + login on each device | **Run one command** |
-| To share something, you run    | a web server, plus ngrok | their client on both machines | **`bitbang serve`** |
-| What a browser on the far end gets | the web server you were already running | nothing -- it needs their client | **a terminal, a file browser, and web apps on the remote network** |
-| Data path                      | their servers          | P2P (relay fallback)           | **P2P (relay fallback)** |
-| End-to-end encrypted           | Not by default         | Yes                            | **Yes**             |
+| Setup before first use         | Account + authtoken    | Account + login on each device | Run one command |
+| To share something, you run    | a web server, plus ngrok | their client on both machines | `bitbang serve` |
+| What a browser on the far end gets | the web server you were already running | nothing -- it needs their client | a terminal, a file browser, and web apps on the remote network |
+| Data path                      | their servers          | P2P (relay fallback)           | P2P (relay fallback) |
+| End-to-end encrypted           | Not by default         | Yes                            | Yes             |
 
 Why not just use SSH? The 
 [FAQ](https://github.com/richlegrand/bitbang/blob/main/FAQ.md#how-bitbang-cli-compares) 
@@ -47,7 +47,7 @@ answers this and other questions.
 - [Mount your home NAS from anywhere (SMB)](https://github.com/richlegrand/bitbang/blob/main/cookbook.md#mount-your-home-nas-from-anywhere-smb)
 
 More recipes are in the [cookbook](https://github.com/richlegrand/bitbang/blob/main/cookbook.md): accessing home services, remote desktops, databases, robots, 
-ESP32 boards.
+ESP32 devices.
 
 ## Using `bitbang`
 
