@@ -30,7 +30,7 @@ import (
 	"os"
 )
 
-const version = "0.5.4"
+const version = "0.5.5"
 
 const banner = `             ___                ____
  _   _ _    /   \              |   /
