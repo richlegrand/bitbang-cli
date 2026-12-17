@@ -138,11 +138,10 @@ func runPairConnect(code, server string, verbose, relay bool) remoteSpec {
 	// Build a pair-mode Peer (no UID/code, no encrypted_request). Use the
 	// ICE servers the signaling server stamped on the offer — phase-1 STUN
 	// by default, so both peers gather srflx and can connect through NAT
-	// instead of only on the same LAN. (The CLI has no lazy request_ice
-	// fallback, just like the direct flow, so the hard ~25% would need
-	// force_relay; that isn't wired into pairing yet.)
+	// instead of only on the same LAN. With --relay the pair peer gathers
+	// relay only, as in the direct flow.
 	iceServers := icehelper.FromMessage(offer)
-	p, err := client.NewPairPeer(iceServers, verbose)
+	p, err := client.NewPairPeer(iceServers, relay, verbose)
 	if err != nil {
 		fail("connect: new peer: %v", err)
 	}

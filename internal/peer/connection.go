@@ -60,10 +60,10 @@ const iceMaxBindingRequests = 40
 // relayWaitFor returns how long the device (the ICE-controlling agent)
 // withholds nominating a relay candidate pair. Normally the full grace, so a
 // direct (host/srflx) pair can win the race; but when the connector forced
-// relay (--relay/!relay, surfaced as force_relay on the request) it gathers
-// relay-only — there is no direct path to wait for, so the grace would be dead
-// time and we skip it (0). A missing or non-bool force_relay defaults to the
-// full grace.
+// relay (--relay/!relay, surfaced as force_relay on the request or
+// pair_request) it gathers relay-only — there is no direct path to wait for,
+// so the grace would be dead time and we skip it (0). A missing or non-bool
+// force_relay defaults to the full grace.
 func relayWaitFor(msg signaling.Message) time.Duration {
 	if forceRelay, _ := msg["force_relay"].(bool); forceRelay {
 		return 0
@@ -642,6 +642,8 @@ func (c *Connection) markVerifyFailed() {
 //
 // pair_request carries phase-1 STUN ice_servers (stamped by the signaling
 // server, mirroring a regular request); icehelper.FromMessage picks them up.
+// It also carries the connector's force_relay, which setupConnection hands to
+// relayWaitFor exactly as on a regular request.
 func HandlePairRequest(msg signaling.Message, sig *signaling.Client, id *identity.Identity, prompt pairing.PromptFunc, promptOut io.Writer, verbose bool) (*Connection, error) {
 	clientID, _ := msg["client_id"].(string)
 	if clientID == "" {

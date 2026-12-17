@@ -105,10 +105,12 @@ func NewPeer(uid, code string, iceServers []webrtc.ICEServer, forceRelay, verbos
 // NewPairPeer constructs a Peer in pair mode. The pair flow has no UID
 // or access code at this point — those arrive in pair_approved after SAS
 // verification. Use NewPeer for URL-flow connects where the credentials
-// are already known. (Pairing never forces relay — force_relay isn't wired
-// into the pair flow.) verbose behaves as in NewPeer.
-func NewPairPeer(iceServers []webrtc.ICEServer, verbose bool) (*Peer, error) {
-	return newPeer(ModePair, "", "", iceServers, false, verbose)
+// are already known. forceRelay (--relay) gathers relay candidates only,
+// as in NewPeer; the listener skips its relay grace for it, since the
+// server passes force_relay on in the pair_request. verbose behaves as in
+// NewPeer.
+func NewPairPeer(iceServers []webrtc.ICEServer, forceRelay, verbose bool) (*Peer, error) {
+	return newPeer(ModePair, "", "", iceServers, forceRelay, verbose)
 }
 
 func newPeer(mode Mode, uid, code string, iceServers []webrtc.ICEServer, forceRelay, verbose bool) (*Peer, error) {
