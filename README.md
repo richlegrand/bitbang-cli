@@ -144,21 +144,6 @@ When you can't paste a URL or scan a QR code, such as when you're on the phone, 
 
 ![Server prints a 5-minute pairing code; the other party enters it at bitba.ng, their screen shows a 6-digit challenge to read aloud, and typing it back on the serving machine approves the connection](assets/pairing.webp)
 
-### Bring your own TURN
-
-Most connections go straight peer-to-peer. When both ends sit behind a NAT
-that won't hole-punch, the traffic needs a relay, and by default that's ours,
-which is time-limited. `-ice-servers` points the listener at your own instead:
-
-```
-bitbang serve -ice-servers ~/turn.json
-```
-
-Both ends then use your relay, and ours is never involved. Any coturn, or a
-hosted provider like Cloudflare or Twilio, works. A relay only ever sees
-ciphertext, ours included. [CLI.md](CLI.md#bring-your-own-turn) has the file
-format.
-
 ### Connecting from a browser
 
 Open the URL. Depending on what's served, you get:
@@ -188,6 +173,23 @@ port reachable from your local network -- and anyone who reaches it gets
 whatever the tunnel reaches, with no bitBang credential in front of it.
 
 Every successful connect or pairing is saved to `~/.bitbang/devices.json`, so from then on a short name is enough: `bitbang connect nas1`.
+
+### Bring your own TURN
+
+Most connections go straight peer-to-peer. When both ends sit behind a NAT
+that won't hole-punch, the traffic needs a relay, and by default that's ours,
+which is time and resource limited (we only have modest bandwidth).
+You can supply your own TURN server and avoid these limitations if you wish.
+`-ice-servers` points the listener at your own TURN server:
+
+```
+bitbang serve -ice-servers ~/turn.json
+```
+
+Both ends then use your relay, and ours is never involved. Any coturn, or a
+hosted provider like Cloudflare or Twilio, works. A relay only ever sees
+ciphertext, ours included. [CLI.md](CLI.md#bring-your-own-turn) has the file
+format.
 
 ## Platform support
 
