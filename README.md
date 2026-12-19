@@ -6,7 +6,7 @@
 
 This is part of the [bitBang](https://github.com/richlegrand/bitbang) project.
 
-`bitbang` is a single static binary remote-access multitool. Run it on your machine and 
+`bitbang` is a single static binary remote-access multitool. Run it on your machine and
 then from any browser get an interactive shell, file browser, and full proxy (reach web apps
 on that machine's network). Beyond the browser, it does TCP port forwarding, file copy, and terminal sharing. It requires no account.
 
@@ -31,10 +31,9 @@ bitbang serve
 | Data path                      | their servers          | P2P (relay fallback)           | P2P (relay fallback) |
 | End-to-end encrypted           | Not by default         | Yes                            | Yes             |
 
-Why not just use SSH? The 
-[FAQ](https://github.com/richlegrand/bitbang/blob/main/FAQ.md#how-bitbang-cli-compares) 
+Why not just use SSH? The
+[FAQ](https://github.com/richlegrand/bitbang/blob/main/FAQ.md#how-bitbang-cli-compares)
 answers this and other questions.
-
 
 ## Recipes
 
@@ -46,7 +45,7 @@ answers this and other questions.
 - [Get files onto your Raspberry Pi](https://github.com/richlegrand/bitbang/blob/main/cookbook.md#get-files-onto-your-raspberry-pi)
 - [Mount your home NAS from anywhere (SMB)](https://github.com/richlegrand/bitbang/blob/main/cookbook.md#mount-your-home-nas-from-anywhere-smb)
 
-More recipes are in the [cookbook](https://github.com/richlegrand/bitbang/blob/main/cookbook.md): accessing home services, remote desktops, databases, robots, 
+More recipes are in the [cookbook](https://github.com/richlegrand/bitbang/blob/main/cookbook.md): accessing home services, remote desktops, databases, robots,
 ESP32 devices.
 
 ## Using `bitbang`
@@ -90,12 +89,12 @@ already running:
 
 ```
 bitbang share                    # publish the current tmux session
-bitbang share --read-only        # publish without a control URL
+bitbang share -read-only         # publish without a control URL
 bitbang share status|stop|rotate
 ```
 
 It prints a **Control URL**, which can type, and a **View URL**, which only
-watches. `--ttl 1h` makes the share expire. Hosting needs tmux 3.2+ (Linux,
+watches. `-ttl 1h` makes the share expire. Hosting needs tmux 3.2+ (Linux,
 macOS or WSL). [CLI.md](CLI.md#bitbang-share----publish-a-running-tmux-session)
 has the rest.
 
@@ -140,7 +139,7 @@ has the fields.
 
 ### Pairing with a 6-digit code
 
-When you can't paste a URL or scan a QR code, such as when you're on the phone, or within yelling distance, `bitbang serve` also prints a short **pairing code**. The other party opens `bitba.ng/<code>` (or runs `bitbang connect <code>`), their screen shows a second 6-digit number, and they read *that* one back to you. You type it in to approve. A machine-in-the-middle can't make the two numbers match, and pairing saves the device connection credentials for next time, e.g. `bitbang connect nas1`.  If you know [Magic Wormhole](https://github.com/magic-wormhole/magic-wormhole), the shape is similar -- a spoken code that securely introduces two machines.
+When you can't paste a URL or scan a QR code, such as when you're on the phone, or within yelling distance, `bitbang serve` also prints a short **pairing code**. The other party opens `bitba.ng/<code>` (or runs `bitbang connect <code>`), their screen shows a second 6-digit number, and they read *that* one back to you. You type it in to approve. A machine-in-the-middle can't make the two numbers match. If you know [Magic Wormhole](https://github.com/magic-wormhole/magic-wormhole), the shape is similar -- a spoken code that securely introduces two machines.
 
 ![Server prints a 5-minute pairing code; the other party enters it at bitba.ng, their screen shows a 6-digit challenge to read aloud, and typing it back on the serving machine approves the connection](assets/pairing.webp)
 
@@ -221,7 +220,7 @@ gets this from `SIGWINCH`, which Windows has no equivalent of.
 
 - **End-to-end encrypted.** All traffic rides WebRTC's DTLS, peer to peer. A TURN relay, if one is needed, sees ciphertext only.
 - **The secret never touches the server.** The access code lives in the URL fragment (`#…`), which browsers never send, and the listener checks it itself.
-- **The URL is a bearer credential.** Anyone who has it gets whatever you chose to serve -- a shell, if you ran `serve shell`. Share it accordingly, narrow it with [access links](#handing-out-limited-access-bitbang-link), or add a PIN (`--pin`).
+- **The URL is a bearer credential.** Anyone who has it gets whatever you chose to serve -- a shell, if you ran `serve shell`. Share it accordingly, narrow it with [access links](#handing-out-limited-access-bitbang-link), or add a PIN (`-pin`).
 - **The CLI doesn't trust the server's code.** A browser runs JavaScript served by the signaling server; `bitbang connect` is a binary you installed and checksummed.
 - **No account, no telemetry.**
 
@@ -294,29 +293,16 @@ GOOS=windows GOARCH=amd64        go build -o bitbang.exe   ./cmd/bitbang/
 GOOS=darwin  GOARCH=arm64        go build -o bitbang-macos ./cmd/bitbang/
 ```
 
-From Windows Command Prompt:
-
-```bat
-go build -o bitbang.exe .\cmd\bitbang
-go test .\...
-run_tests.cmd unit
-```
-
-Shell commands, file sharing, proxying, and the CLI client are supported on
-Windows. Interactive browser and CLI shells use Windows ConPTY, including
-terminal input echo, line editing, VT output, and resize events. ConPTY requires
-Windows 10 version 1809 or Windows Server 2019 or later.
-
 ## Diagrams
 
 <p align="center">
   <img src="assets/bitbang-cli-shell-files.png" alt="bitbang CLI shell and file sharing" width="760">
-  <img src="assets/bitbang-cli-proxy.png" alt="bitbang CLI proxy operation" width="720">  
+  <img src="assets/bitbang-cli-proxy.png" alt="bitbang CLI proxy operation" width="720">
 </p>
 
 ## Roadmap
 
-Shipping today: **shell, files, and proxy**, reachable from the browser or the CLI, plus **TCP port forwarding**, scp-style file copy, **ad-hoc pairing** with a saved device table, **terminal sharing** (`bitbang share`), and **access links** (`bitbang link`) that narrow and expire what a URL grants. Designed and on the way:
+Designed and on the way:
 
 - **Serial bridging** -- drive a remote `/dev/ttyUSB0` from a local virtual port (e.g. run Arduino IDE over the internet). An issue has been opened [here](https://github.com/richlegrand/bitbang-cli/issues/3).
 - **Remote desktop** -- screen over a WebRTC video track, keyboard/mouse over the data channel.
