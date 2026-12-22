@@ -57,7 +57,7 @@ func (h *HTTPLocalHandler) OnSYN(s Stream, payload []byte, final bool) error {
 	if !final {
 		pr, pw := io.Pipe()
 		ps.pw = pw
-		body = pr
+		body = bodyWithDeadline(s, pr, func() { h.finishStream(s.ID(), ps) })
 	}
 	h.mu.Lock()
 	old := h.streams[s.ID()]

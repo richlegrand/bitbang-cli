@@ -321,5 +321,20 @@ func (s *streamCtx) BufferedAmount() uint64 {
 	return s.session.DC.BufferedAmount()
 }
 
-// Compile-time check.
-var _ streamtype.Stream = (*streamCtx)(nil)
+// Reset ends the stream from the handler's side: the session forgets it, the
+// handler's OnReset runs, and the peer gets a stream_reset (an empty FIN on a
+// v2/v3 session). A stream that has already ended is left alone.
+func (s *streamCtx) Reset(code, message string) {
+	s.session.mu.Lock()
+	st := s.session.streams[s.id]
+	s.session.mu.Unlock()
+	if st != nil {
+		s.session.failStream(st, code, message, true)
+	}
+}
+
+// Compile-time checks.
+var (
+	_ streamtype.Stream   = (*streamCtx)(nil)
+	_ streamtype.Resetter = (*streamCtx)(nil)
+)

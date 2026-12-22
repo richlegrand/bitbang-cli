@@ -363,7 +363,7 @@ func (h *HTTPHandler) OnSYN(s Stream, payload []byte, final bool) error {
 	if !final {
 		pr, pw := io.Pipe()
 		ps.pw = pw
-		body = pr
+		body = bodyWithDeadline(s, pr, func() { h.finishStream(s.ID(), ps) })
 	}
 	h.mu.Lock()
 	old := h.streams[s.ID()]
@@ -454,14 +454,18 @@ func (h *HTTPHandler) proxyRequestContext(ctx context.Context, s Stream, req pro
 			// So peek first. A form or JSON body ends well inside the sniff
 			// buffer, and then the length is exact. Anything bigger keeps
 			// streaming, with its flow control, and still goes chunked.
-			head := make([]byte, sniffBodyBytes)
-			n, err := io.ReadFull(body, head)
-			if err == io.EOF || err == io.ErrUnexpectedEOF {
-				reqBody, contentLength = bytes.NewReader(head[:n]), int64(n)
+			//
+			// The buffer grows as bytes arrive rather than starting at the
+			// full sniff size: most bodies are a few hundred bytes, and a
+			// request waiting on a body that never comes shouldn't hold 64 KB.
+			var head bytes.Buffer
+			n, err := head.ReadFrom(io.LimitReader(body, sniffBodyBytes))
+			if err == nil && n < sniffBodyBytes {
+				reqBody, contentLength = bytes.NewReader(head.Bytes()), n
 			} else {
 				// Still streaming, or a read error that will come back on the
 				// next read. Either way, put the bytes read back in front.
-				reqBody = io.MultiReader(bytes.NewReader(head[:n]), body)
+				reqBody = io.MultiReader(bytes.NewReader(head.Bytes()), body)
 			}
 		}
 	}

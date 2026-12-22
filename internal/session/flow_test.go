@@ -379,6 +379,61 @@ func TestV4OversizedWriteFailsBeforeWaitingForCredit(t *testing.T) {
 	}
 }
 
+// A handler can end its own stream (a request body that went quiet): the
+// session forgets the stream, the handler hears OnReset, and the peer gets a
+// stream_reset with the handler's code.
+func TestHandlerResetEndsStreamAndTellsPeer(t *testing.T) {
+	opened := make(chan streamtype.Stream, 1)
+	resetCodes := make(chan string, 2)
+	handler := &testHandler{
+		onSYN: func(s streamtype.Stream, _ []byte, _ bool) error {
+			opened <- s
+			return nil
+		},
+		onReset: func(_ streamtype.Stream, code, _ string) { resetCodes <- code },
+	}
+	sess, capture := newFlowTestSession(t, 4, handler)
+	openTestStream(sess, 1, false)
+
+	var s streamtype.Stream
+	select {
+	case s = <-opened:
+	case <-time.After(time.Second):
+		t.Fatal("stream never opened")
+	}
+	r, ok := s.(streamtype.Resetter)
+	if !ok {
+		t.Fatal("session stream does not implement streamtype.Resetter")
+	}
+	r.Reset("timeout", "request body idle")
+
+	select {
+	case code := <-resetCodes:
+		if code != "timeout" {
+			t.Errorf("OnReset code = %q, want timeout", code)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("handler never heard OnReset")
+	}
+	waitFor(t, func() bool { return len(capture.controls(protocol.ControlStreamReset)) == 1 })
+	if got := capture.controls(protocol.ControlStreamReset)[0]["code"]; got != "timeout" {
+		t.Errorf("stream_reset code = %v, want timeout", got)
+	}
+	sess.mu.Lock()
+	st := sess.streams[1]
+	sess.mu.Unlock()
+	if st != nil {
+		t.Error("session still tracks the reset stream")
+	}
+
+	// A second reset of a stream that has ended does nothing.
+	r.Reset("timeout", "again")
+	time.Sleep(20 * time.Millisecond)
+	if n := len(capture.controls(protocol.ControlStreamReset)); n != 1 {
+		t.Errorf("stream_reset sent %d times, want 1", n)
+	}
+}
+
 func TestV4ReceiveWindowViolationResetsOnlyOffendingStream(t *testing.T) {
 	slowStarted := make(chan struct{})
 	releaseSlow := make(chan struct{})
