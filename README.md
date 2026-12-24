@@ -315,6 +315,8 @@ packages (BSD 3-Clause).
 
 ## Contributing
 
-Issues and PRs welcome. Recipes live in the
+Please ask questions in
+[Discussions](https://github.com/richlegrand/bitbang/discussions), and report bugs in
+[issues](https://github.com/richlegrand/bitbang-cli/issues). PRs welcome. Recipes live in the
 [cookbook](https://github.com/richlegrand/bitbang/blob/main/cookbook.md), in
 the bitbang repo, because they span every project; adding one is a PR there.
