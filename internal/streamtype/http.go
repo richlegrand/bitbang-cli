@@ -518,6 +518,19 @@ func (h *HTTPHandler) proxyRequestContext(ctx context.Context, s Stream, req pro
 		httpReq.Header.Del("X-Forwarded-For")
 	}
 	httpReq.Header.Set("Referer", fmt.Sprintf("%s://%s/", h.scheme(), target))
+	// Origin, when the browser sent one, as the target's own. Every request
+	// here comes from the device's pages, one origin, so to the app it is a
+	// same-origin request, and CSRF checks that compare Origin with Host
+	// (Django, Rails, many Node apps) pass. Dropping it made them refuse
+	// every write. "null" (a sandboxed frame, an opaque origin) stays null:
+	// the browser said it isn't same-origin, and rewriting would claim it is.
+	if o, ok := headerValueFold(req.Headers, "Origin"); ok {
+		if o == "null" {
+			httpReq.Header.Set("Origin", "null")
+		} else {
+			httpReq.Header.Set("Origin", fmt.Sprintf("%s://%s", h.scheme(), target))
+		}
+	}
 
 	client := &http.Client{
 		// Shared mDNS-aware transport -- also preserves the connection pool
@@ -559,23 +572,17 @@ func (h *HTTPHandler) proxyRequestContext(ctx context.Context, s Stream, req pro
 
 	headers := make(map[string]interface{})
 	for key, values := range resp.Header {
-		// Drop headers that don't apply once the response is being
-		// delivered through BitBang's proxy:
-		//   - X-Frame-Options: the response is rendered inside our
-		//     bootstrap iframe; the app's anti-framing rule would
-		//     prevent that from working.
-		//   - Content-Security-Policy / -Report-Only: the SW injects
-		//     an inline <script> with session id + cookie sync + the
-		//     XHR / WebSocket shims. Any app with a strict
-		//     script-src (Synology DSM, many enterprise UIs) would
-		//     refuse to execute the shim and the proxy would lose
-		//     XHR/WS routing. The app's CSP was designed for direct
-		//     access at its own origin; once it's being deliberately
-		//     tunneled through us, that policy no longer fits.
-		switch key {
-		case "X-Frame-Options",
-			"Content-Security-Policy",
-			"Content-Security-Policy-Report-Only":
+		// X-Frame-Options doesn't apply once the response is delivered
+		// through BitBang: the page is rendered inside BitBang's frame, and
+		// the app's anti-framing rule would blank it.
+		//
+		// The app's Content-Security-Policy goes through. It used to be
+		// dropped, because the label worker put an inline <script> in front
+		// of every page and a strict script-src blocked it; the worker's
+		// preamble is all same-origin scripts now, which 'self' allows, and
+		// the worker replaces only the policy's frame-ancestors (reframe in
+		// label-sw.js). So an app keeps the protection its CSP gives it.
+		if key == "X-Frame-Options" {
 			continue
 		}
 		if len(values) > 1 && key == "Set-Cookie" {
@@ -742,6 +749,17 @@ func (h *HTTPHandler) resolveTarget(requestPath string) (string, string) {
 		return h.connTarget, remainder
 	}
 	return h.connTarget, requestPath
+}
+
+// headerValueFold is headers[name], with the name matched without case: the
+// browser's map may spell it either way.
+func headerValueFold(headers map[string]string, name string) (string, bool) {
+	for k, v := range headers {
+		if strings.EqualFold(k, name) {
+			return v, true
+		}
+	}
+	return "", false
 }
 
 // stripScheme removes a leading http/https scheme from a target string.

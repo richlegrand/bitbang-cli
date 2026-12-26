@@ -175,6 +175,14 @@ func (h *WSHandler) bridge(s Stream, ws *wsStream, pathname, cookies string) {
 	}
 	wsURL := fmt.Sprintf("%s://%s%s", scheme, target, wsPath)
 	header := http.Header{}
+	// The target's own origin, as the HTTP proxy sends: a WebSocket opened
+	// here is always opened by the device's pages, so it is same-origin to
+	// the app, and servers that check Origin on the handshake accept it.
+	origin := "http://" + target
+	if scheme == "wss" {
+		origin = "https://" + target
+	}
+	header.Set("Origin", origin)
 	if cookies != "" {
 		header.Set("Cookie", cookies)
 	}
